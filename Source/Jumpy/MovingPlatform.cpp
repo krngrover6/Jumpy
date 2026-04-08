@@ -17,15 +17,33 @@ void AMovingPlatform::BeginPlay()
 	Super::BeginPlay();
 	UE_LOG(LogTemp, Warning, TEXT("MovingPlatform BeginPlay"));
 	
-	
-	GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Green, TEXT("Hello!"));
-	GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Green, TEXT("Brother"));
 }
 
 // Called every frame
 void AMovingPlatform::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
+	
+	MovePlatform(DeltaTime);
+	RotatePlatform(DeltaTime);
+	//UE_LOG(LogTemp, Display, TEXT(" Tick is Called"));
+	
+}
 
+void AMovingPlatform::MovePlatform(float DeltaTime)
+{
+	//It will move the Platform
+	FVector CurrentLocation = GetActorLocation();
+	
+	CurrentLocation = CurrentLocation + (PlatformVelocity * DeltaTime);
+	
+	SetActorLocation(CurrentLocation);
+}
+
+void AMovingPlatform::RotatePlatform(float DeltaTime)
+{
+	//It Will Rotate the Platform
+	
+	
 }
 
