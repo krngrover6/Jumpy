@@ -11,11 +11,22 @@ AMovingPlatform::AMovingPlatform()
 
 }
 
+int MyTestFunction(float MyFLoatParam,FString MyStringParam)
+{
+	UE_LOG(LogTemp, Warning, TEXT("%f"), MyFLoatParam);
+	UE_LOG(LogTemp, Warning, TEXT("%s"), *MyStringParam);
+	return 40;
+}
+
 // Called when the game starts or when spawned
 void AMovingPlatform::BeginPlay()
 {
 	Super::BeginPlay();
-	UE_LOG(LogTemp, Warning, TEXT("MovingPlatform BeginPlay"));
+	FString MyName = GetName();
+	int ReturnValue = MyTestFunction(3.5f, MyName);
+	UE_LOG(LogTemp, Warning, TEXT("ReturnValue is %d "), ReturnValue);
+	
+	StartLocation = GetActorLocation();
 	
 }
 
@@ -33,17 +44,42 @@ void AMovingPlatform::Tick(float DeltaTime)
 void AMovingPlatform::MovePlatform(float DeltaTime)
 {
 	//It will move the Platform
-	FVector CurrentLocation = GetActorLocation();
 	
-	CurrentLocation = CurrentLocation + (PlatformVelocity * DeltaTime);
 	
-	SetActorLocation(CurrentLocation);
+	DistanceMoved = GetDistanceMoved();
+	
+	if (DistanceMoved >= MoveDistance)
+	{
+		float Overshoot = DistanceMoved - MoveDistance;
+		FString PlatformName = GetName(); // It will return name of the actor
+		UE_LOG(LogTemp, Warning, TEXT("%s Overshoot by  %f"), *PlatformName, Overshoot);
+		FVector MoveDirection = PlatformVelocity.GetSafeNormal(); // this function will return the normalized verision of platform velocity(everthing converted to 1 -> (0,0,1)
+		FVector NewStartLocation = StartLocation + MoveDirection * MoveDistance;
+		StartLocation = NewStartLocation;
+		PlatformVelocity = -PlatformVelocity;
+		
+	}
+
+	else
+	{
+		FVector CurrentLocation = GetActorLocation();
+	
+		CurrentLocation = CurrentLocation + (PlatformVelocity * DeltaTime);
+	
+		SetActorLocation(CurrentLocation);
+	}
 }
+
 
 void AMovingPlatform::RotatePlatform(float DeltaTime)
 {
 	//It Will Rotate the Platform
-	
-	
+	FRotator RotationToADD = RotationVelocity * DeltaTime;
+	AddActorLocalRotation(RotationToADD);
+}
+
+float AMovingPlatform::GetDistanceMoved()
+{
+	return FVector::Dist(StartLocation, GetActorLocation());
 }
 
